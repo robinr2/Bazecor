@@ -1,3 +1,12 @@
+> **This is a fork.** It lets you set the minimum prior interval and the minimum
+> hold time for one Superkey at a time, which are global in stock Bazecor. It
+> also fixes the superkey map parser, which merges two Superkeys once a per-key
+> timing is present. Read
+> [per-key-timing/README.md](per-key-timing/README.md) first. It needs the
+> matching firmware fork.
+>
+> Everything below is the upstream README.
+
 # Bazecor
 
 ![Bazecor screenshot](data/screenshot.png)
