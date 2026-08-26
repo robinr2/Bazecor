@@ -5,9 +5,12 @@ import { Slider } from "@Renderer/components/atoms/slider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@Renderer/components/atoms/Tooltip";
 import { IconInformation } from "@Renderer/components/atoms/icons";
 import { SuperkeysType } from "@Renderer/types/superkeys";
+import { KeymapDB } from "../../../api/keymap";
 
 interface SuperkeyTimingProps {
   superkey: SuperkeysType | undefined;
+  index: number;
+  keymapDB: KeymapDB;
   updateTiming: (field: "minPrior" | "minHold", value: number) => void;
 }
 
@@ -57,18 +60,31 @@ const TimingRow = (props: RowProps) => {
  * reads the slot, so on stock firmware these controls have no effect.
  */
 const SuperkeyTiming = (props: SuperkeyTimingProps) => {
-  const { superkey, updateTiming } = props;
+  const { superkey, index, keymapDB, updateTiming } = props;
 
   if (superkey === undefined) return null;
 
   const minPrior = superkey.minPrior ?? 0;
   const minHold = superkey.minHold ?? 0;
 
+  // Name the superkey in the title. Most superkeys carry no name, and several
+  // can look alike in the action boxes, so spell out which one is being edited.
+  const actionLabel = (slot: number) => {
+    const code = superkey.actions[slot];
+    if (code === undefined || code === 1 || code === 0 || code === 65535) return "none";
+    const parsed = keymapDB.parse(code);
+    const parts = [parsed.extraLabel, parsed.label].filter(Boolean);
+    return parts.join(" ") || String(code);
+  };
+
+  const title = `Superkey ${index}${superkey.name ? ` "${superkey.name}"` : ""}`;
+  const summary = `tap ${actionLabel(0)}, hold ${actionLabel(1)}`;
+
   return (
     <Card className="mt-4" variant="default">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          Timing of this Superkey
+          {`Timing of ${title}: ${summary}`}
           <TooltipProvider delayDuration={200}>
             <Tooltip>
               <TooltipTrigger className="[&_svg]:text-purple-100 [&_svg]:dark:text-purple-200">

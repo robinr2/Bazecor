@@ -600,7 +600,14 @@ function SuperkeysEditor(props: SuperkeysEditorProps) {
           keymapDB={keymapDB}
         />
 
-        {isSk20() && <SuperkeyTiming superkey={superkeys[selectedSuper]} updateTiming={updateTiming} />}
+        {isSk20() && (
+          <SuperkeyTiming
+            superkey={superkeys[selectedSuper]}
+            index={selectedSuper}
+            keymapDB={keymapDB}
+            updateTiming={updateTiming}
+          />
+        )}
       </div>
 
       <div className="keyboardcontainer" hidden={selectedAction < 0}>
