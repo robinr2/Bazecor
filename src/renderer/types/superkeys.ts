@@ -22,6 +22,11 @@ export interface SuperkeysType {
   name: string;
   id: number;
   superkey?: string;
+  // Per-key timing of this superkey, in milliseconds. Zero means that the
+  // global value of the setting stays in use. The pair is stored in the spare
+  // sixth action slot of the superkey map, and only patched firmware reads it.
+  minPrior?: number;
+  minHold?: number;
 }
 
 export interface SuperKeyActionsProps {

@@ -36,7 +36,7 @@ import { IconFloppyDisk } from "@Renderer/components/atoms/icons";
 
 // Modules
 import { PageHeader } from "@Renderer/modules/PageHeader";
-import { SuperKeysFeatures, SuperkeyActions } from "@Renderer/modules/Superkeys";
+import { SuperKeysFeatures, SuperkeyActions, SuperkeyTiming } from "@Renderer/modules/Superkeys";
 import MacrosMemoryUsage from "@Renderer/modules/Macros/MacrosMemoryUsage";
 import { KeyPickerKeyboard } from "@Renderer/modules/KeyPickerKeyboard";
 
@@ -54,6 +54,7 @@ import getLanguage from "@Renderer/utils/language";
 import Keymap, { KeymapDB } from "../../api/keymap";
 import Backup from "../../api/backup";
 import { parseMacrosRaw, parseSuperkeysRaw, serializeKeymap, serializeSuperkeys } from "../../api/parsers";
+import { isSk20 } from "@Renderer/utils/capabilities";
 
 const store = Store.getStore();
 
@@ -202,7 +203,7 @@ function SuperkeysEditor(props: SuperkeysEditorProps) {
       const macrosRaw = await currentDevice.command("macros.map");
       const parsedMacros = parseMacrosRaw(macrosRaw, state.storedMacros);
       const supersRaw = await currentDevice.command("superkeys.map");
-      const parsedSuper = parseSuperkeysRaw(supersRaw, state.storedSuper);
+      const parsedSuper = parseSuperkeysRaw(supersRaw, state.storedSuper, isSk20());
       state.modified = false;
       state.macros = parsedMacros;
       state.superkeys = parsedSuper;
@@ -268,6 +269,17 @@ function SuperkeysEditor(props: SuperkeysEditorProps) {
     startContext();
   };
 
+  const updateTiming = (field: "minPrior" | "minHold", value: number) => {
+    const { startContext } = props;
+    const { superkeys, selectedSuper } = state;
+    if (superkeys[selectedSuper] === undefined) return;
+    superkeys[selectedSuper][field] = value;
+    state.superkeys = superkeys;
+    state.modified = true;
+    setState({ ...state });
+    startContext();
+  };
+
   const saveName = (name: string) => {
     const { startContext } = props;
     const { superkeys, selectedSuper } = state;
@@ -291,7 +303,7 @@ function SuperkeysEditor(props: SuperkeysEditorProps) {
     try {
       store.set("neurons", localNeurons);
       // Send superkeys map first (Superkeys Editor requirement)
-      const sendSK = serializeSuperkeys(superkeys);
+      const sendSK = serializeSuperkeys(superkeys, isSk20());
       await currentDevice.command("superkeys.map", sendSK);
       // Then match LayoutEditor.onApply keymap save path (force send without cache)
       if (keymap && keymap.custom) {
@@ -587,6 +599,8 @@ function SuperkeysEditor(props: SuperkeysEditorProps) {
           changeAction={changeAction}
           keymapDB={keymapDB}
         />
+
+        {isSk20() && <SuperkeyTiming superkey={superkeys[selectedSuper]} updateTiming={updateTiming} />}
       </div>
 
       <div className="keyboardcontainer" hidden={selectedAction < 0}>

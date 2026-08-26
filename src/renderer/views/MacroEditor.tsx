@@ -68,6 +68,7 @@ import {
   serializeMacros,
   serializeSuperkeys,
 } from "../../api/parsers";
+import { isSk20 } from "@Renderer/utils/capabilities";
 
 const store = Store.getStore();
 
@@ -242,7 +243,7 @@ function MacroEditor(props: MacroEditorProps) {
       await currentDevice.command("macros.map", serializeMacros(newMacros, state.totalMemory));
       log.info(keymap.custom);
       await currentDevice.command("keymap.custom", serializeKeymap(keymap.custom));
-      await currentDevice.command("superkeys.map", serializeSuperkeys(superkeys));
+      await currentDevice.command("superkeys.map", serializeSuperkeys(superkeys, isSk20()));
       const commands = await Backup.Commands(currentDevice);
       const backup = await bkp.DoBackup(commands, neurons[neurons.findIndex(n => n.id === neuronID)].id, currentDevice);
       Backup.SaveBackup(backup, currentDevice);
@@ -473,7 +474,7 @@ function MacroEditor(props: MacroEditorProps) {
       const macrosRaw = await currentDevice.command("macros.map");
       const parsedMacros = parseMacrosRaw(macrosRaw, state.storedMacros);
       const supersRaw = await currentDevice.command("superkeys.map");
-      const parsedSuper = parseSuperkeysRaw(supersRaw, state.storedSuper);
+      const parsedSuper = parseSuperkeysRaw(supersRaw, state.storedSuper, isSk20());
       state.macros = parsedMacros;
       state.superkeys = parsedSuper;
       state.keymap = keymap;

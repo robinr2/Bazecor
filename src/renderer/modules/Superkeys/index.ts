@@ -16,5 +16,6 @@
 
 import SuperKeysFeatures from "./SuperKeysFeatures";
 import SuperkeyActions from "./SuperkeyActions";
+import SuperkeyTiming from "./SuperkeyTiming";
 
-export { SuperKeysFeatures, SuperkeyActions };
+export { SuperKeysFeatures, SuperkeyActions, SuperkeyTiming };

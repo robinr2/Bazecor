@@ -68,6 +68,7 @@ import {
   parseSuperkeysRaw,
   serializeKeymap,
 } from "../../api/parsers";
+import { isSk20 } from "@Renderer/utils/capabilities";
 
 const store = Store.getStore();
 
@@ -780,7 +781,7 @@ const LayoutEditor = (props: LayoutEditorProps) => {
         // Loading Superkeys
         setScanningStep(8);
         const rawSuper = (await currentDevice?.command("superkeys.map")) as string;
-        const parsedSuper = parseSuperkeysRaw(rawSuper, neuronData.storedSuper);
+        const parsedSuper = parseSuperkeysRaw(rawSuper, neuronData.storedSuper, isSk20());
 
         setScanningStep(9);
         let showMM = false;
